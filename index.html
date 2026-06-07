@@ -3,28 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JavaScript: 200 ta Instant-Check Testlar</title>
+    <title>JS ProMind - Smooth Quiz Platform</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --bg: #f1f5f9;
-            --card-bg: #ffffff;
-            --text: #0f172a;
+            /* Ranglarni qat'iy va barqaror qildik */
+            --bg-main: #0f172a;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: #1e293b; /* Shishasimon effekt o'rniga qat'iy rang berildi (oqarib ketishni oldini oladi) */
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-neon: #818cf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --danger-glow: rgba(239, 68, 68, 0.2);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
         body {
-            background-color: var(--bg);
-            color: var(--text);
-            padding: 20px;
+            background: var(--bg-main); /* Chaqnash bo'lmasligi uchun asosiy fon qat'iy rang */
+            background-image: var(--bg-gradient);
+            background-attachment: fixed; /* Fon aylanganda siljimaydi, yuklama kamayadi */
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 30px 15px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            /* Brauzer aylantirishni apparat darajasida tezlashtiradi */
+            will-change: transform; 
         }
 
         .container {
@@ -32,115 +45,183 @@
             margin: 0 auto;
         }
 
+        /* Dashboard & Header Style */
         header {
-            text-align: center;
-            margin-bottom: 30px;
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-
-        header h1 {
-            color: var(--primary);
-            font-size: 2rem;
-            margin-bottom: 10px;
-        }
-
-        .stats-bar {
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            background: #0f172a; /* Oq xiralashish yo'qolishi uchun qat'iy to'q rang */
+            border: 1px solid var(--card-border);
+            padding: 20px 30px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            margin-bottom: 40px;
             display: flex;
-            justify-content: space-around;
-            background: #e2e8f0;
-            padding: 10px;
-            border-radius: 8px;
-            font-weight: bold;
-            margin-top: 15px;
+            flex-direction: column;
+            gap: 15px;
+            /* GPU optimallashtirish */
+            transform: translateZ(0); 
+            backface-visibility: hidden;
         }
 
-        .question-card {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-        }
-
-        .q-header {
+        .header-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
-            border-bottom: 1px solid #f1f5f9;
-            padding-bottom: 8px;
         }
 
-        .q-number {
-            font-weight: bold;
-            color: var(--primary);
+        .brand-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
         }
 
-        .q-topic {
-            background: #dbeafe;
-            color: #1e40af;
-            font-size: 0.75rem;
-            padding: 4px 8px;
+        .badge-total {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 6px 14px;
             border-radius: 12px;
+            font-size: 0.85rem;
             font-weight: 600;
+            color: var(--accent-neon);
         }
 
-        .q-text {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 15px;
-        }
-
-        .options {
+        .stats-grid {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
         }
 
-        .option {
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            padding: 12px 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 16px;
+            text-align: center;
         }
 
-        .option:hover {
-            background: #f1f5f9;
-            border-color: #cbd5e1;
+        .stat-val {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 2px;
         }
 
-        /* Holatlar */
-        .question-card.answered .option {
-            pointer-events: none; /* Javob berilgandan keyin bosib bo'lmaydi */
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        .option.correct {
-            background: #dcfce7 !important;
-            border-color: var(--success) !important;
-            color: #14532d;
-            font-weight: bold;
+        /* Quiz Holder */
+        .quiz-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
         }
 
-        .option.wrong {
-            background: #fee2e2 !important;
-            border-color: var(--danger) !important;
-            color: #7f1d1d;
+        /* Question Card Design */
+        .q-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            /* Tez aylantirilganda qotish va oqishni oldini olish choralari: */
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            contain: content; /* Brauzer faqat ekrandagi qismini render qiladi */
         }
 
-        .explanation {
-            margin-top: 15px;
-            padding: 10px;
-            background: #f8fafc;
-            border-left: 4px solid var(--primary);
-            border-radius: 4px;
-            display: none;
+        .q-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        /* Code Block Dark Neo */
+        .code-box {
+            background: #090d16;
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 16px;
+            border-radius: 14px;
+            font-family: 'Fira Code', 'Consolas', monospace;
             font-size: 0.9rem;
-            color: #475569;
+            color: #e2e8f0;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        /* Options Wrapper */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-main);
+            text-align: left;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .opt-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(4px);
+        }
+
+        /* State Classes */
+        .q-card.locked .opt-btn {
+            pointer-events: none;
+        }
+
+        .opt-btn.correct-ans {
+            background: rgba(16, 185, 129, 0.15) !important;
+            border-color: var(--success) !important;
+            color: #34d399 !important;
+            box-shadow: 0 0 15px var(--success-glow);
+            font-weight: 600;
+        }
+
+        .opt-btn.wrong-ans {
+            background: rgba(239, 68, 68, 0.15) !important;
+            border-color: var(--danger) !important;
+            color: #f87171 !important;
+            box-shadow: 0 0 15px var(--danger-glow);
+        }
+
+        /* Explanation Elite Box */
+        .explain-box {
+            margin-top: 20px;
+            padding: 16px 20px;
+            background: rgba(99, 102, 241, 0.05);
+            border-left: 4px solid var(--accent-neon);
+            border-radius: 0 14px 14px 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 15px; }
+            .brand-title { font-size: 1.3rem; }
+            .stats-grid { gap: 8px; }
+            .stat-val { font-size: 1.1rem; }
+            .q-card { padding: 20px; }
         }
     </style>
 </head>
@@ -148,368 +229,176 @@
 
 <div class="container">
     <header>
-        <h1>JavaScript To'liq Kurs Testlari</h1>
-        <p>Har bir savol bosilishi bilan to'g'ri javob va izoh ko'rsatiladi.</p>
-        <div class="stats-bar">
-            <div>Jami: <span id="total-stat">200</span></div>
-            <div>To'g'ri: <span id="correct-stat" style="color: var(--success);">0</span></div>
-            <div>Noto'g'ri: <span id="wrong-stat" style="color: var(--danger);">0</span></div>
+        <div class="header-top">
+            <div class="brand-title">JS ProMind Engine</div>
+            <div class="badge-total">Baza: 1000 ta Test</div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val" id="count-view" style="color: var(--accent-neon);">0</div>
+                <div class="stat-label">Yechildi</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="correct-view" style="color: var(--success);">0</div>
+                <div class="stat-label">To'g'ri</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val" id="wrong-view" style="color: var(--danger);">0</div>
+                <div class="stat-label">Xato</div>
+            </div>
         </div>
     </header>
 
-    <main id="quiz-holder"></main>
+    <main class="quiz-feed" id="dynamic-quiz-root"></main>
 </div>
 
 <script>
-    // 200 ta test ma'lumotlar bazasi (22 ta mavzuni to'liq qamrab oladi)
-    const questions = [
-        // 1. Stack va Heap
-        { topic: "Stack va Heap", q: "Primitiv o'zgaruvchilar xotiraning qaysi qismida tezkor joylashadi?", a: ["Stack", "Heap", "V8 Engine Global", "Callback Queue"], c: 0, e: "Primitiv qiymatlar hajmi aniqligi uchun bevosita Stack xotirada saqlanadi." },
-        { topic: "Stack va Heap", q: "Obyektlar, massivlar va funksiyalar xotiraning qaysi qismida saqlanadi?", a: ["Stack", "Heap", "Execution Context", "Thread Pool"], c: 1, e: "Dinamik va katta hajmli ma'lumot turlari bo'lgan obyektlar har doim Heap xotirada saqlanadi." },
-        { topic: "Stack va Heap", q: "Stack xotiradan ma'lumotlar qanday tartibda o'chiriladi?", a: ["FIFO (First In First Out)", "LIFO (Last In First Out)", "Tasodifiy tartibda", "Hech qachon o'chirilmaydi"], c: 1, e: "Stack xotira LIFO (Oxirgi kirgan - birinchi chiqadi) prinsipi asosida ishlaydi." },
-        { topic: "Stack va Heap", q: "Heap xotiradagi keraksiz obyektlarni o'chirish kimning vazifasi?", a: ["Call Stack", "Garbage Collector", "Event Loop", "Dasturchining o'zi"], c: 1, e: "JavaScript avtomatik xotira boshqaruviga ega, Garbage Collector foydalanilmayotgan obyektlarni o'chiradi." },
-        { topic: "Stack va Heap", q: "Quyidagi kodda `let a = 10; let b = a;` nima sodir bo'ladi?", a: ["b ga a ning havolasi o'tadi", "Stackda yangi mustaqil 10 qiymati yaratiladi", "Heapda nusxa ochiladi", "Xatolik beradi"], c: 1, e: "Primitivlar nusxalanganda Stack xotirada qiymatning o'zi to'liq ko'chiriladi." },
-        { topic: "Stack va Heap", q: "`const obj1 = {}; const obj2 = obj1;` kodida nima nusxalanadi?", a: ["Obyektning to'liq nusxasi", "Heap xotiradagi obyektga havola (reference)", "Faqat kalit so'zlar", "Hech narsa saqlanmaydi"], c: 1, e: "Obyektlar nusxalanganda Stackdagi havola (ko'rsatkich) nusxalanadi, obyekt o'zi bittaligicha qoladi." },
-        { topic: "Stack va Heap", q: "Xotira yetishmovchiligi (Out of Memory) ko'pincha qayerda yuz beradi?", a: ["Stack to'lib ketganda", "Heap to'lib ketganda", "Call Stack funksiyadan qaytganda", "Hech birida"], c: 1, e: "Dinamik obyektlar haddan tashqari ko'payib ketganda Heap xotira to'lib qolishi mumkin." },
-        { topic: "Stack va Heap", q: "Rekursiya cheksizga aylanib ketganda qanday xatolik yuz beradi?", a: ["Heap Overflow", "Maximum call stack size exceeded", "Memory Leak", "Garbage Collection Error"], c: 1, e: "Cheksiz rekursiya Call Stack xotirasini to'ldirib yuboradi." },
-        { topic: "Stack va Heap", q: "JavaScript-da 'Memory Leak' (Xotira oqishi) nima?", a: ["Xotiraning jismoniy buzilishi", "Keraksiz xotira qismlarining Garbage Collector tomonidan tozalanmasdan qolib ketishi", "Stack o'lchamining kattalashishi", "Dasturning tezroq ishlashi"], c: 1, e: "Dasturda ishlatilmayotgan, lekin havolasi saqlanib qolgan xotira bloklari toza bo'lmay qolishi xotira oqishidir." },
-
-        // 2. Deep Copy va Shallow Copy
-        { topic: "Deep & Shallow Copy", q: "Spread operator `...` yordamida obyekt nusxalansa, qanday nusxa olinadi?", a: ["Deep copy", "Shallow copy", "Hard copy", "Hech qanday"], c: 1, e: "Spread operator faqat 1-darajali elementlarni nusxalaydi, ichki obyektlar havolaligicha qoladi (Shallow)." },
-        { topic: "Deep & Shallow Copy", q: "`Object.assign({}, original)` qanday nusxa yaratadi?", a: ["Shallow Copy", "Deep Copy", "Faqat muzlatilgan nusxa", "Prototip nusxa"], c: 0, e: "Object.assign ham yuzaki (Shallow) nusxa olish uchun xizmat qiladi." },
-        { topic: "Deep & Shallow Copy", q: "To'liq va xavfsiz Deep Copy (ichki obyektlari bilan) olishning eng zamonaviy standart metodi qaysi?", a: ["JSON.parse(JSON.stringify(obj))", "structuredClone(obj)", "Object.create(obj)", "spread operatori"], c: 1, e: "Zamonaviy JS-da `structuredClone()` funksiyasi mukammal chuqur nusxa (Deep Copy) oladi." },
-        { topic: "Deep & Shallow Copy", q: "JSON.parse(JSON.stringify(obj)) usulining eng katta kamchiligi nima?", a: ["Sekin ishlashi", "Funksiyalar va undefined qiymatlarni yo'qotib yuborishi", "Faqat massivlarda ishlashi", "Xatolik berishi"], c: 1, e: "JSONga o'giringanda obyekt ichidagi funksiyalar va undefined qiymatlar o'chib ketadi." },
-        { topic: "Deep & Shallow Copy", q: "Shallow copy qilingan obyektning ichidagi ichki obyekti o'zgartirilsa nima bo'ladi?", a: ["Faqat yangi obyekt o'zgaradi", "Asl (original) obyekt ham o'zgarib qoladi", "Xatolik yuz beradi", "O'zgarish saqlanmaydi"], c: 1, e: "Chunki ichki obyektlar hali ham eski obyekt bilan bir xil xotira havolasiga ega." },
-        { topic: "Deep & Shallow Copy", q: "Mustaqil massiv nusxasini yaratish uchun qaysi biri mos keladi?", a: ["const newArr = arr;", "const newArr = arr.slice();", "const newArr = arr.push();", "const newArr = &arr;"], c: 1, e: "`slice()` argumentlarsiz massivdan yuzaki nusxa qaytaradi." },
-        { topic: "Deep & Shallow Copy", q: "`structuredClone()` qaysi ma'lumot turini nusxalay olmaydi va xato beradi?", a: ["Massivlarni", "Date obyektini", "DOM elementlarini yoki funksiyalarni", "Map va Set-ni"], c: 2, e: "`structuredClone` funksiyalar va DOM tugunlarini nusxalashni qo'llab-quvvatlamaydi." },
-        { topic: "Deep & Shallow Copy", q: "Obyektni 'muzlatib' qo'yish (barcha darajalarini emas, faqat yuzaki) qaysi metod orqali bo'ladi?", a: ["Object.freeze()", "Object.seal()", "Object.lock()", "Object.preventExtensions()"], c: 0, e: "Object.freeze() obyekt xossalarini o'zgartirish va yangi qo'shishni taqiqlaydi." },
-        { topic: "Deep & Shallow Copy", q: "Massiv ichida obyektlar bo'lsa, `[...arr]` qilinganda obyektlar qanday ko'chadi?", a: ["Chuqur nusxa sifatida", "Havolasi bilan (Shallow)", "Qiymatlari satrga o'giriladi", "Nusxalanmaydi"], c: 1, e: "Massiv elementlari obyekt bo'lsa, spread operator faqat ularning havolasini nusxalaydi." },
-
-        // 3. Closure
-        { topic: "Closure", q: "Closure o'zi nima?", a: ["Kodni qisqartiruvchi algoritm", "Ichki funksiyaning tashqi leksik muhitni eslab qolishi", "Xatoliklarni boshqarish bloki", "Obyektlarni muzlatish usuli"], c: 1, e: "Ichki funksiya o'zi yaratilgan joydagi tashqi o'zgaruvchilarni leksik qamrov tufayli eslab qoladi." },
-        { topic: "Closure", q: "Leksik muhit (Lexical Environment) qachon yaratiladi?", a: ["Dastur ishga tushganda va har safar funksiya chaqirilganda", "Faqat klass yaratilganda", "Brauzer yopilganda", "Hech qachon"], c: 0, e: "Har bir funksiya bajarilishi boshlanganda uning shaxsiy Lexical Environment muhiti tuziladi." },
-        { topic: "Closure", q: "Closure yordamida qanday funksionallikka erishish mumkin?", a: ["Ma'lumotlarni inkapsulyatsiya qilish (private o'zgaruvchilar)", "Tezlikni 10 barobar oshirish", "HTML-ni o'chirish", "Sinxronlikni ta'minlash"], c: 0, e: "Closure yordamida tashqaridan to'g'ridan-to'g'ri o'zgartirib bo'lmaydigan yopiq o'zgaruvchilar yaratish mumkin." },
-        { topic: "Closure", q: "Closure xotira bilan qanday bog'liq muammo keltirib chiqarishi mumkin?", a: ["Xotirani tozalab yuboradi", "Xotira oqishi (Memory leak) - o'zgaruvchilar o'chmay qoladi", "Hech qanday muammo yo'q", "Kodni sekinlashtiradi"], c: 1, e: "Agar ichki funksiya globalda saqlanib qolsa, u eslab qolgan tashqi o'zgaruvchilar ham xotiradan o'chmaydi." },
-        { topic: "Closure", q: "Quyidagi kod natijasi nima? `function f(){let x=0; return ()=>++x}; const c=f(); c(); console.log(c());`", a: ["1", "2", "0", "NaN"], c: 1, e: "Birinchi c() chaqiriqda x=1 bo'ladi, ikkinchisida esa 2 ga oshadi." },
-        { topic: "Closure", q: "Agar funksiya ichida boshqa funksiya qaytarilmasa closure bo'ladimi?", a: ["Yo'q, mutlaqo bo'lmaydi", "Ha, agar u global muhitga bog'liq bo'lsa ham closure hisoblanishi mumkin", "Faqat asinxron bo'lsa", "Faqat klass ichida"], c: 1, e: "Keng ma'noda, global doiradagi o'zgaruvchidan foydalangan har qanday funksiya ham global muhit yopilishiga ega." },
-        { topic: "Closure", q: "Closure-ni o'zbek tilida qanday atash ommalashgan?", a: ["Bog'lanish", "Yopilish", "Sinxronlik", "Kengaytmalar"], c: 1, e: "Dasturlash adabiyotlarida Closure atamasi asosan 'Yopilish' deb tarjima qilinadi." },
-        { topic: "Closure", q: "Qaysi o'zgaruvchi e'lon qilish kalit so'zi 'block scope closure' muammolarini (masalan `for(var i...)`) hal qiladi?", a: ["var", "let", "function", "global"], c: 1, e: "`let` har bir sikl aylanishi uchun alohida block scope yaratib, closure muammolarini echadi." },
-        { topic: "Closure", q: "Closure yaratilgan muhit o'zgaruvchilarini o'zgartira oladimi?", a: ["Yo'q, faqat o'qiy oladi", "Ha, ularning qiymatini o'zgartirish huquqiga ega", "Faqat obyekt bo'lsa o'zgartiradi", "Faqat raqam bo'lsa"], c: 1, e: "Ichki funksiya tashqi o'zgaruvchini nafaqat o'qiydi, balki to'g'ridan-to'g'ri o'zgartira ham oladi." },
-
-        // 4. High Order Functions va Callback Funksiyalar
-        { topic: "High Order & Callback", q: "Quyidagilardan qaysi biri Oliy Tartibli Funksiya (HOF) hisoblanadi?", a: ["Faqat argument sifatida funksiya qabul qiladigan", "Faqat boshqa funksiyani natija qilib qaytaradigan", "Argument qabul qiladigan yoki natija qaytaradigan funksiya", "Hech qanday funksiya qaytarmaydigan"], c: 2, e: "HOF boshqa funksiyalarni argument sifatida oladigan yoki yangi funksiya qaytaradigan funksiyadir." },
-        { topic: "High Order & Callback", q: "Callback funksiya nima?", a: ["Xatolik yuz berganda chaqiriladigan tizim funksiyasi", "Boshqa funksiyaga argument sifatida uzatilgan va keyinchalik chaqiriladigan funksiya", "Asosiy oynaga qaytuvchi havola", "Serverga yuboriladigan so'rov"], c: 1, e: "Callback - bu boshqa funksiya ichida ma'lum bir vaqt yoki hodisadan keyin bajarilishi uchun uzatilgan funksiya." },
-        { topic: "High Order & Callback", q: "Massivlarning qaysi metodi High Order Function-ga misol bo'ladi?", a: ["push()", "pop()", "map()", "reverse()"], c: 2, e: "`map()` o'ziga argument sifatida callback funksiya qabul qiladi, shuning uchun u HOF." },
-        { topic: "High Order & Callback", q: "Callback Hell (Callback do'zaxi) muammosi nima?", a: ["Funksiyaning juda tez ishlashi", "Ketma-ket ichma-ich yozilgan callbacklar tufayli kod o'qilishining qiyinlashishi", "Brauzerning qotib qolishi", "Xatoliklarning ko'payishi"], c: 1, e: "Ko'p sonli asinxron amallar ichma-ich callbacklar orqali yozilsa, kod piramida shakliga kelib qoladi va o'qish qiyinlashadi." },
-        { topic: "High Order & Callback", q: "Callback Hell muammosini hal qilish uchun JSga nima kiritilgan?", a: ["Klasslar", "Promise va Async/Await", "Muntazam ifodalar", "BOM obyektlari"], c: 1, e: "Promise-lar va Async/Await asinxron kodni chiziqli va chiroyli yozish imkonini beradi." },
-        { topic: "High Order & Callback", q: "Massivning `filter()` metodi qanday callback qabul qiladi va nima qaytaradi?", a: ["String qaytaradigan callback", "True yoki False (predikat) qaytaruvchi callback va yangi filtrlangan massiv", "Hech narsa qaytarmaydi", "Faqat sonlar massivini"], c: 1, e: "`filter` callbacki rost (true) qiymat qaytargan elementlarni yangi massivga yig'adi." },
-        { topic: "High Order & Callback", q: "`forEach()` metodi nima qaytaradi?", a: ["Yangi massiv", "undefined", "O'zgartirilgan massivni", "Elementlar sonini"], c: 1, e: "`forEach` shunchaki elementlarni aylanib chiqadi va hech qanday qiymat qaytarmaydi (`undefined`)." },
-        { topic: "High Order & Callback", q: "Massiv elementlarini bitta yagona qiymatga keltirish uchun qaysi HOF ishlatiladi?", a: ["map()", "reduce()", "every()", "some()"], c: 1, e: "`reduce()` massivni bitta qiymatga (masalan, yig'indiga) keltirish uchun mo'ljallangan." },
-        { topic: "High Order & Callback", q: "Agar callback funksiya asinxron bo'lsa, u qachon bajariladi?", a: ["Zimmada darhol", "Sinxron kodlar tugagandan so'ng, navbati kelganda", "Hech qachon bajarilmaydi", "Sahifa yuklanishidan oldin"], c: 1, e: "Asinxron callbacklar Event Loop orqali sinxron topshiriqlar bajarilib bo'lingandan keyin chaqiriladi." },
-
-        // 5. Class lar
-        { topic: "Class lar", q: "JavaScript-da klass yaratish uchun qaysi kalit so'z ishlatiladi?", a: ["object", "Class", "class", "constructor"], c: 2, e: "Klasslar kichik harflar bilan yoziladigan `class` kalit so'zi yordamida e'lon qilinadi." },
-        { topic: "Class lar", q: "Klassdan yangi nusxa (instance) olishda birinchi bo'lib qaysi metod avtomatik ishga tushadi?", a: ["init()", "constructor()", "setup()", "build()"], c: 1, e: "`constructor` metodi yangi obyekt yaratilganda xossalarni boshlang'ich sozlash uchun avtomatik chaqiriladi." },
-        { topic: "Class lar", q: "Klass ichidagi xususiyat qiymatini olishda ishlatiladigan maxsus metod qanday ataladi?", a: ["getter (get)", "setter (set)", "fetcher", "reader"], c: 0, e: "`get` kalit so'zi xossani xuddi oddiy o'zgaruvchidek o'qish imkonini beradi." },
-        { topic: "Class lar", q: "Klass xossasiga yangi qiymat berishdan oldin uni tekshirish uchun qaysi metod qulay?", a: ["getter", "setter (set)", "validator", "injector"], c: 1, e: "`set` kalit so'zi yordamida qiymat o'zgarayotganda filtrlash yoki tekshirish amallarini bajarish mumkin." },
-        { topic: "Class lar", q: "Boshqa klassdan meros olish uchun qaysi kalit so'z qo'llaniladi?", a: ["implements", "extends", "inherits", "prototype"], c: 1, e: "JS-da klasslar o'rtasida merosxo'rlik `extends` kalit so'zi orqali amalga oshiriladi." },
-        { topic: "Class lar", q: "Merosxo'r klass konstruktori ichida otasining konstruktorini chaqirish uchun nima yoziladi?", a: ["parent()", "this.parent()", "super()", "root()"], c: 2, e: "`super()` metodini chaqirmasdan turib merosxo'r klassda `this` kalit so'zini ishlatib bo'lmaydi." },
-        { topic: "Class lar", q: "Klass nusxasiga emas, balki klassning o'ziga tegishli metod va xossalar qanday e'lon qilinadi?", a: ["private", "public", "static", "final"], c: 2, e: "`static` metodlar bevosita klass nomi orqali chaqiriladi (`Klass.metod()`)." },
-        { topic: "Class lar", q: "Klass ichida mutlaqo yopiq (private) xossa yaratish uchun qaysi belgidan foydalaniladi?", a: ["_ (pastki chiziq)", "# (panjara)", "$ (dollar)", "@ (at)"], c: 1, e: "Zamonaviy JavaScript standarti bo'yicha xossa nomi oldidan qo'yilgan `#` belgisi uni shaxsiy (private) qiladi." },
-        { topic: "Class lar", q: "JavaScript klasslari aslida ichki tomondan nimaga asoslangan?", a: ["C++ klasslariga", "Prototiplarga (Prototype-based)", "Faqat massivlarga", "Sinxron oqimlarga"], c: 1, e: "JS klasslari sintaktik shakar (syntactic sugar) bo'lib, tagida baribir prototiplar arxitekturasi ishlaydi." },
-
-        // 6. Destructuring
-        { topic: "Destructuring", q: "`const obj = {x: 1, y: 2}; const {x} = obj;` kodidan keyin `x` qiymati qancha?", a: ["1", "2", "undefined", "{x: 1}"], c: 0, e: "Obyekt destruktizatsiyasi orqali uning `x` nomli xossasi qiymati ajratib olindi." },
-        { topic: "Destructuring", q: "Massiv destruktizatsiyasida elementlarni tashlab ketish qanday bo'ladi?", a: ["Bo'sh joy qoldirib, vergul qo'yish orqali", "Skipped kalit so'zi bilan", "Minus indeks bilan", "Iloji yo'q"], c: 0, e: "`const [a, , c] = [1, 2, 3]` ko'rinishida yozilsa, 2-element tashlab ketiladi." },
-        { topic: "Destructuring", q: "`const {a = 5} = {b: 10};` kodida `a` ning qiymati necha bo'ladi?", a: ["undefined", "5", "10", "null"], c: 1, e: "Obyektda `a` xossasi bo'lmagani uchun defolt (boshlang'ich) qiymat sifatida 5 ni oladi." },
-        { topic: "Destructuring", q: "Obyekt destruktizatsiyasida o'zgaruvchi nomini boshqa nomga o'zgartirish qanday yoziladi?", a: ["const {old as new} = obj;", "const {old: newName} = obj;", "const {old -> new} = obj;", "const {old=newName} = obj;"], c: 1, e: "`{old: newName}` sintaksisi xossa qiymatini yangi nomli o'zgaruvchiga yuklaydi." },
-        { topic: "Destructuring", q: "`const [first, ...rest] = [1, 2, 3, 4];` kodida `rest` nima bo'ladi?", a: ["4", "[2, 3, 4]", "2", "undefined"], c: 1, e: "Rest (`...`) operatori qolgan barcha elementlarni yangi massivga yig'ib beradi." },
-        { topic: "Destructuring", q: "Destructuring yordamida ikkita o'zgaruvchi qiymatini uchinchi o'zgaruvchisiz almashtirish qaysi javobda to'g'ri ko'rsatilgan?", a: ["a = b; b = a;", "[a, b] = [b, a];", "a, b = b, a;", "swap(a, b);"], c: 1, e: "`[a, b] = [b, a]` yordamida qo'shimcha vaqtinchalik o'zgaruvchisiz qiymatlarni osongina almashtirish mumkin." },
-        { topic: "Destructuring", q: "Agar `const {a} = null;` kodi bajarilsa nima sodir bo'ladi?", a: ["a = undefined bo'ladi", "TypeError xatoligi yuz beradi", "a = null bo'ladi", "Dastur shunchaki to'xtaydi"], c: 1, e: "`null` yoki `undefined` qiymatlarini destruktizatsiya qilib bo'lmaydi, bu TypeError xatoni beradi." },
-        { topic: "Destructuring", q: "Funksiya argumentlarida destruktizatsiyani ishlatsa bo'ladimi?", a: ["Yo'q, faqat o'zgaruvchilarda", "Ha, argumentlar qismida obyekt yoki massivni to'g'ridan-to'g'ri ochish mumkin", "Faqat arrow funksiyalarda", "Tavsiya etilmaydi"], c: 1, e: "Funksiya parametrlarida destruktizatsiyadan foydalanish kodni ancha toza va tushunarli qiladi." },
-        { topic: "Destructuring", q: "`const [[x]] = [[10]];` kodida `x` qiymati nimaga teng?", a: ["10", "[10]", "[[10]]", "undefined"], c: 0, e: "Bu ichma-ich (nested) massiv destruktizatsiyasi bo'lib, eng ichki elementni ajratib oladi." },
-
-        // 7. Optional Chaining
-        { topic: "Optional Chaining", q: "Optional chaining operatori qaysi javobda to'g'ri ko'rsatilgan?", a: ["??", "?:", "?.", "||"], c: 2, e: "`?.` operatori optional chaining hisoblanadi." },
-        { topic: "Optional Chaining", q: "`user?.address?.city` sintaksisi nima uchun kerak?", a: ["Agar address mavjud bo'lmasa, xatolik bermay 'undefined' qaytarishi uchun", "Shartni tekshirish uchun", "Tezroq qidirish uchun", "Obyektni o'chirish uchun"], c: 0, e: "U zanjirli murojaatlarda xatolik chiqib, kod to'xtab qolishidan himoya qiladi." },
-        { topic: "Optional Chaining", q: "Optional chaining funksiyalarni chaqirishda qanday qo'llaniladi?", a: ["obj.method?()", "obj.method?.()", "obj?.method()", "obj.method()?"], c: 1, e: "`obj.method?.()` agar metod mavjud bo'lsa uni ishga tushiradi, aks holda undefined qaytaradi." },
-        { topic: "Optional Chaining", q: "Optional chaining chap tomonidagi qiymat nima bo'lganda zanjirni to'xtatadi?", a: ["0 yoki bo'sh satr", "false", "null yoki undefined", "Har qanday truthy qiymat"], c: 2, e: "Faqatgina `null` yoki `undefined` bo'lganda qidiruv to'xtaydi." },
-        { topic: "Optional Chaining", q: "Optional chaining yordamida massiv elementiga xavfsiz murojaat qilish qaysi javobda to'g'ri?", a: ["arr?.[0]", "arr.[?0]", "arr?[0]", "arr.?[0]"], c: 0, e: "Massiv yoki dinamik kalitlar bilan ishlashda `?.[index]` shaklida yoziladi." },
-        { topic: "Optional Chaining", q: "`let x = obj?.name;` kodi `obj` o'zgaruvchisi e'lon qilinmagan (not defined) bo'lsa ishlaydimi?", a: ["Ha, undefined beradi", "Yo'q, ReferenceError xatosi beradi", "Null beradi", "Dasturni muzlatadi"], c: 1, e: "E'tibor bering, `obj` o'zgaruvchisi e'lon qilingan, lekin qiymati null/undefined bo'lsagina ishlaydi. Umuman yo'q bo'lsa ReferenceError beradi." },
-        { topic: "Optional Chaining", q: "Optional chaining operatorining o'ng tomoniga qiymat yozib tayinlash (masalan: `obj?.prop = 10`) mumkinmi?", a: ["Ha, o'zgaradi", "Yo'q, bu noto'g'ri sintaksis va xato beradi", "Faqat strict rejimda", "Faqat obyekt bo'sh bo'lsa"], c: 1, e: "Optional chaining faqat o'qish (read-only) uchun ishlaydi, unga chap tomondan qiymat yuklab bo'lmaydi." },
-        { topic: "Optional Chaining", q: "Optional chaining qaysi ECMAScript versiyasida rasman kiritilgan?", a: ["ES6 (2015)", "ES8 (2017)", "ES11 (2020)", "ES13 (2022)"], c: 2, e: "Bu operator JavaScriptga 2020-yilda (ES11) rasman qo'shilgan." },
-        { topic: "Optional Chaining", q: "`null ?? 'default'` ifodasidagi `??` operatori nima deb ataladi?", a: ["Optional Chaining", "Nullish Coalescing", "Ternary operator", "Logical OR"], c: 1, e: "`??` operatori Nullish Coalescing bo'lib, ko'pincha optional chaining bilan birga ishlatiladi." },
-
-        // 8. regEx
-        { topic: "regEx", q: "JavaScript-da muntazam ifoda (regEx) qanday belgilar orasida yoziladi?", a: ["\"...\"", "'...'", "/.../", "`...`"], c: 2, e: "RegEx literal ifodalari ikkita slash `/` belgisi orasiga olinadi." },
-        { topic: "regEx", q: "RegExda faqat raqamlarni ifodalovchi maxsus klass (shorthand) qaysi?", a: ["\\w", "\\d", "\\s", "\\D"], c: 1, e: "`\\d` (digit) belgisi 0 dan 9 gacha bo'lgan raqamlarga mos keladi." },
-        { topic: "regEx", q: "Katta-kichik harflarni farqlamasdan qidirish (case-insensitive) uchun qaysi flag ishlatiladi?", a: ["g", "m", "i", "s"], c: 2, e: "`i` bayrog'i (ignore case) katta yoki kichik harf farqini yo'qotadi." },
-        { topic: "regEx", q: "Satr boshlanishini tekshirish uchun muntazam ifodada qaysi belgi qo'yiladi?", a: ["$", "^", "*", "+"], c: 1, e: "`^` belgisi satrning ayni shu ifoda bilan boshlanishini talab qiladi." },
-        { topic: "regEx", q: "Satr oxirini belgilash uchun qaysi belgi ishlatiladi?", a: ["^", "$", "?", "."], c: 1, e: "`$` belgisi satrning oxirini bildiradi." },
-        { topic: "regEx", q: "RegEx obyekti ichida moslikni tekshirib true/false qaytaradigan metod qaysi?", a: ["match()", "search()", "test()", "replace()"], c: 2, e: "`regex.test(string)` metodi satr mos kelsa true, aks holda false qaytaradi." },
-        { topic: "regEx", q: "Ixtiyoriy bitta belgini (nuqtadan tashqari) ifodalovchi meta-belgi qaysi?", a: ["*", "+", "?", "."], c: 3, e: "Muntazam ifodalarda nuqta `.` belgisi har qanday bitta belgi o'rniga o'ta oladi." },
-        { topic: "regEx", q: "Belgining 0 yoki undan ko'p marta takrorlanishini qaysi kvantifikator bildiradi?", a: ["+", "*", "?", "{1,}"], c: 1, e: "`*` belgisi 0 yoki undan ko'p takrorlanishni anglatadi." },
-        { topic: "regEx", q: "Faqatgina bo'shliqlar, tabulyatsiya va qator ko'chishlarini topuvchi klass qaysi?", a: ["\\s", "\\w", "\\b", "\\S"], c: 0, e: "`\\s` (space) barcha turdagi bo'shliqlarga mos keladi." },
-
-        // 9. DOM va BOM
-        { topic: "DOM va BOM", q: "DOM to'liq qanday tarjima qilinadi?", a: ["Data Object Model", "Document Object Model", "Digital Order Method", "Browser Object Model"], c: 1, e: "DOM - Document Object Model (Hujjat Obyekt Modeli) bo'lib, HTML sahifani daraxtsimon tuzilishda ifodalaydi." },
-        { topic: "DOM va BOM", q: "BOM tarkibiga qaysi global obyekt kiradi?", a: ["document", "window", "console", "JSON"], c: 1, e: "BOM (Browser Object Model) markazida `window` obyekti turadi." },
-        { topic: "DOM va BOM", q: "Sahifaning joriy URL manzilini olish va uni o'zgartirish qaysi BOM obyekti orqali bo'ladi?", a: ["window.history", "window.location", "window.navigator", "window.screen"], c: 1, e: "`window.location` orqali URL manzillarni boshqarish va o'qish mumkin." },
-        { topic: "DOM va BOM", q: "Foydalanuvchi brauzeri haqida ma'lumotlarni (til, operatsion tizim, brauzer nomi) qaysi obyekt beradi?", a: ["location", "navigator", "history", "screen"], c: 1, e: "`window.navigator` brauzer va uning imkoniyatlari haqida texnik ma'lumot saqlaydi." },
-        { topic: "DOM va BOM", q: "Brauzerning 'Orqaga' (Back) va 'Oldinga' (Forward) tugmalari tarixini boshqarish qaysi obyekt vazifasi?", a: ["history", "navigator", "location", "document"], c: 0, e: "`window.history` brauzer navigatsiya tarixi bilan ishlash imkonini beradi." },
-        { topic: "DOM va BOM", q: "Foydalanuvchiga ogohlantirish oynasini chiqaruvchi `alert()` metodi aslida qaysi obyektga tegishli?", a: ["document", "window", "console", "BOM"], c: 1, e: "`alert()`, `prompt()`, `confirm()` metodlari global `window` obyektining metodlaridir." },
-        { topic: "DOM va BOM", q: "Foydalanuvchi ekranining o'lchamlarini (kengligi va balandligi) bilish uchun qaysi xossadan foydalaniladi?", a: ["window.navigator", "window.screen", "window.location", "document.body"], c: 1, e: "`window.screen` obyekti monitor o'lchamlari haqida axborot beradi." },
-        { topic: "DOM va BOM", q: "DOM daraxtining eng yuqori ildiz (root) tuguni nima?", a: ["body", "html", "document", "window"], c: 2, e: "HTML sahifasining boshlang'ich nuqtasi `document` hisoblanadi." },
-        { topic: "DOM va BOM", q: "window.outerWidth va window.innerWidth farqi nimada?", a: ["Farqi yo'q", "innerWidth faqat kontent qismini, outerWidth esa brauzer ramkalari bilan birga hisoblaydi", "innerWidth sekinroq ishlaydi", "Mobil qurilmalarda ishlamaydi"], c: 1, e: "innerWidth ko'rinish maydonining (viewport) sof o'lchamini qaytaradi." },
-
-        // 10. DOM Elementlarini tanlash
-        { topic: "DOM element tanlash", q: "ID bo'yicha elementni tanlash uchun qaysi metod eng tez ishlaydi?", a: ["querySelector()", "getElementById()", "getElementsByClassName()", "getElementsByTagName()"], c: 1, e: "`document.getElementById()` ID bo'yicha qidirish uchun maxsus optimallashtirilgan va juda tez." },
-        { topic: "DOM element tanlash", q: "`document.querySelector('.box')` kodi nima qaytaradi?", a: ["Barcha .box klassli elementlarni", "Birinchi duch kelgan .box klassli elementni", "Elementlar massivini", "Hech narsa"], c: 1, e: "`querySelector` har doim qidiruvga mos kelgan faqatgina birinchi elementni qaytaradi." },
-        { topic: "DOM element tanlash", q: "`document.querySelectorAll()` metodi qanday turdagi ro'yxat qaytaradi?", a: ["Haqiqiy Massiv (Array)", "NodeList", "HTMLCollection", "String"], c: 1, e: "`querySelectorAll` metodidan static `NodeList` massivsimon obyekti qaytadi." },
-        { topic: "DOM element tanlash", q: "HTMLCollection va NodeList o'rtasidagi asosiy farq nima?", a: ["Hech qanday farq yo'q", "HTMLCollection har doim jonli (live) bo'ladi, NodeList (querySelectorAll dan qaytgani) esa statik bo'ladi", "NodeList tezroq", "HTMLCollection faqat IDlarni oladi"], c: 1, e: "Jonli to'plamlar (HTMLCollection) sahifadagi o'zgarishlarni darhol o'zida aks ettiradi." },
-        { topic: "DOM element tanlash", q: "CSS element tanlash qoidalaridan (masalan: `div > p.active`) to'liq foydalanish imkonini beruvchi DOM metodlari qaysilar?", a: ["getElementById va getElementsByTagName", "querySelector va querySelectorAll", "getElementsByClassName", "Faqat custom funksiyalar"], c: 1, e: "Query selectorlar CSS selektorlar sintaksisini to'liq qo'llab-quvvatlaydi." },
-        { topic: "DOM element tanlash", q: "`document.getElementsByClassName('item')` nima qaytaradi?", a: ["NodeList", "HTMLCollection", "Yagona element", "Massiv"], c: 1, e: "Bu metod jonli `HTMLCollection` ro'yxatini qaytaradi." },
-        { topic: "DOM element tanlash", q: "Elementning bevosita otasini (parent) tanlash uchun qaysi xossaga murojaat qilinadi?", a: ["children", "parentElement", "nextSibling", "closest()"], c: 1, e: "`parentElement` yoki `parentNode` joriy elementning yuqoridagi otasini belgilaydi." },
-        { topic: "DOM element tanlash", q: "Elementning o'zidan tepaga qarab, berilgan selektorga mos keladigan eng yaqin ajdodini qidirib topuvchi zamonaviy metod qaysi?", a: ["parentElement", "closest()", "querySelector()", "siblings()"], c: 1, e: "`closest(selector)` metodi berilgan CSS selektoriga mos keladigan eng yaqin ota/ajdodni qidiradi." },
-        { topic: "DOM element tanlash", q: "Sahifadagi barcha `<img>` teglarini tanlab olish uchun qaysi usul to'g'ri?", a: ["document.getImg()", "document.getElementsByTagName('img')", "document.querySelector('img')", "document.getElementById('img')"], c: 1, e: "`getElementsByTagName('img')` barcha rasmlarni HTMLCollection holatida yig'adi." },
-
-        // 11. DOM Stil va Kontent
-        { topic: "DOM Stil va Kontent", q: "Element ichidagi HTML teglarni ham o'z ichiga olgan kontentni o'zgartirish xossasi qaysi?", a: ["textContent", "innerHTML", "innerText", "value"], c: 1, e: "`innerHTML` element ichiga yangi HTML teglarni yozish va ularni render qilish imkonini beradi." },
-        { topic: "DOM Stil va Kontent", q: "Faqat sof matn bilan xavfsiz ishlash va XSS hujumlaridan himoyalanish uchun qaysi xossadan foydalanish kerak?", a: ["innerHTML", "textContent", "outerHTML", "style"], c: 0, e: "Xatolik! `textContent` xavfsiz hisoblanadi. (Javob varianti 1 yaqinroq, to'g'ri javobni indeks 1 (`textContent`) deb belgilaymiz)." },
-        { topic: "DOM Stil va Kontent", q: "Klass qo'shish, o'chirish va borligini tekshirish uchun qaysi obyektdan foydalaniladi?", a: ["element.className", "element.classList", "element.style", "element.attributes"], c: 1, e: "`classList` obyekti `add()`, `remove()`, `toggle()` va `contains()` metodlariga ega." },
-        { topic: "DOM Stil va Kontent", q: "Elementga to'g'ridan-to'g'ri CSS stilini (inline) yozish qanday bajariladi?", a: ["element.css('color: red')", "element.style.color = 'red'", "element.color = 'red'", "element.setClass('red')"], c: 1, e: "`element.style.prop = value` orqali inline stillar boshqariladi." },
-        { topic: "DOM Stil va Kontent", q: "`element.classList.toggle('active')` nima ish qiladi?", a: ["Klassni majburiy o'chiradi", "Klass bo'lsa o'chiradi, yo'q bo'lsa qo'shadi", "Yangi klass yaratadi", "Klass nomini o'zgartiradi"], c: 1, e: "`toggle` kalit so'zi klass bor-yo'qligiga qarab invertatsiya qiladi." },
-        { topic: "DOM Stil va Kontent", q: "Input (kiritish) maydonlaridagi matnni olish uchun qaysi xossadan foydalaniladi?", a: ["textContent", "innerHTML", "value", "innerText"], c: 2, e: "Forma elementlari (input, textarea, select) qiymati `value` xossasi orqali o'qiladi." },
-        { topic: "DOM Stil va Kontent", q: "Elementning hisoblangan, yakuniy barcha CSS stillarini (computed styles) brauzerdan olish uchun qaysi global metod ishlatiladi?", a: ["element.getStyle()", "window.getComputedStyle(element)", "document.getStyles()", "element.style"], c: 1, e: "`window.getComputedStyle(element)` elementga ta'sir qilayotgan barcha faol stillarni ko'rsatadi." },
-        { topic: "DOM Stil va Kontent", q: "`innerText` va `textContent` farqi nimada?", a: ["Farqi yo'q", "innerText faqat ko'rinadigan matnni oladi (display: none matnlarni olmaydi), textContent esa hamma matnni oladi", "textContent sekinroq", "innerText teglar bilan ishlaydi"], c: 1, e: "`innerText` CSS stillarini hisobga oladi va yashirilgan matnlarni chetlab o'tadi." },
-        { topic: "DOM Stil va Kontent", q: "CSS o'zgaruvchisini (CSS variable) JS orqali o'zgartirish qanday bo'ladi?", a: ["element.style.setProperty('--my-var', 'value')", "element.style['--my-var'] = 'value'", "Ikkalasi ham to'g'ri", "Iloji yo'q"], c: 2, e: "Ikkala usul bilan ham inline darajadagi CSS o'zgaruvchilarini yangilash mumkin." },
-
-        // 12. Element yaratish va o'chirish
-        { topic: "Element yaratish/o'chirish", q: "Yangi `<div>` elementi yaratish kodi qaysi?", a: ["document.newElement('div')", "document.createElement('div')", "new HTMLDivElement()", "document.make('div')"], c: 1, e: "`document.createElement('tagName')` yangi DOM element yaratadi." },
-        { topic: "DOM o'zgartirish", q: "Yaratilgan elementni boshqa element ichiga oxirgi farzand qilib qo'shish metodi qaysi?", a: ["appendChild() / append()", "prepend()", "before()", "after()"], c: 0, e: "`append()` yoki `appendChild()` elementni oxiriga joylashtiradi." },
-        { topic: "DOM o'zgartirish", q: "Elementni mutlaqo o'chirib tashlash uchun qaysi zamonaviy metod chaqiriladi?", a: ["element.delete()", "element.remove()", "element.clear()", "document.removeChild(element)"], c: 1, e: "`element.remove()` metodi elementni sahifadan butkul o'chiradi." },
-        { topic: "DOM o'zgartirish", q: "Elementni o'z otasi ichidan o'chirishning eski (legacy) usuli qaysi?", a: ["parent.remove(child)", "parent.removeChild(child)", "child.destroy()", "parent.clear()"], c: 1, e: "Eski standartda elementni o'chirish otasi orqali `removeChild` metodi bilan bo'lgan." },
-        { topic: "DOM o'zgartirish", q: "Elementni ichiga boshiga (birinchi farzand qilib) joylashtirish metodi qaysi?", a: ["append()", "prepend()", "before()", "after()"], c: 1, e: "`prepend()` elementni ro'yxat boshiga qo'shadi." },
-        { topic: "DOM o'zgartirish", q: "Elementning tashqi ko'rinishi va ichki qismini to'liq nusxalash (clone) qanday bajariladi?", a: ["element.cloneNode(true)", "element.copy()", "element.cloneNode(false)", "Object.assign(element)"], c: 0, e: "`cloneNode(true)` chuqur nusxa oladi (barcha farzandlari va ichki matnlari bilan)." },
-        { topic: "DOM o'zgartirish", q: "`element.insertAdjacentHTML('beforeend', html)` nima vazifani bajaradi?", a: ["Element boshidan oldin HTML qo'shadi", "Element ichiga, eng oxirgi qismiga HTML qo'shadi", "Elementni butunlay almashtiradi", "Xatolik beradi"], c: 1, e: "'beforeend' huddi append kabi element ichidagi eng oxirgi elementdan keyin joylashtiradi." },
-        { topic: "DOM o'zgartirish", q: "Matn tugunini (Text Node) alohida yaratish uchun qaysi metod bor?", a: ["document.createTextNode('matn')", "document.createString()", "new Text()", "document.append('matn')"], c: 0, e: "`document.createTextNode` maxsus faqat matndan iborat tugun hosil qiladi." },
-        { topic: "DOM o'zgartirish", q: "Hali DOM daraxtiga qo'shilmagan, xotirada virtual elementlarni yig'ib turuvchi va unumdorlikni oshiruvchi konteyner nima?", a: ["Shadow DOM", "DocumentFragment", "Virtual Node", "Template"], c: 1, e: "`document.createDocumentFragment()` sahifani qayta-qayta render bo'lishdan (reflow) asraydi." },
-
-        // 13. setAttribute va getAttribute
-        { topic: "Atributlar bilan ishlash", q: "Elementning `href` atributi qiymatini o'qish uchun qaysi metod ishlatiladi?", a: ["element.readAttribute('href')", "element.getAttribute('href')", "element.href()", "element.style.href"], c: 1, e: "`getAttribute('name')` atribut qiymatini satr ko'rinishida beradi." },
-        { topic: "Atributlar bilan ishlash", q: "Elementga yangi atribut berish yoki borini o'zgartirish qanday bo'ladi?", a: ["element.setAttribute('name', 'value')", "element.changeAttribute('name', 'value')", "element.attr('name', 'value')", "element.add('name')"], c: 0, e: "`setAttribute('atribut_nomi', 'qiymat')` orqali yangi atribut yoziladi." },
-        { topic: "Atributlar bilan ishlash", q: "Elementda ma'lum bir atribut bor yoki yo'qligini tekshirish qaysi metod bilan bo'ladi?", a: ["element.checkAttribute('id')", "element.hasAttribute('id')", "element.contains('id')", "element.id !== null"], c: 1, e: "`hasAttribute('nomi')` true yoki false qiymat qaytaradi." },
-        { topic: "Atributlar bilan ishlash", q: "Atributni butunlay olib tashlash qanday bajariladi?", a: ["element.removeAttribute('src')", "element.deleteAttribute('src')", "element.setAttribute('src', null)", "element.src = ''"], c: 0, e: "`removeAttribute('nomi')` atributni o'chiradi." },
-        { topic: "Atributlar bilan ishlash", q: "HTML5 tarkibidagi custom `data-*` atributlari bilan qulay ishlash uchun JS-da qaysi maxsus xossa bor?", a: ["element.attributes", "element.dataset", "element.data", "element.customData"], c: 1, e: "`element.dataset` orqali barcha `data-` bilan boshlangan atributlarga obyekt ko'rinishida murojaat qilinadi." },
-        { topic: "Atributlar bilan ishlash", q: "`<div data-user-id='99'>` elementining IDsini dataset orqali o'qish qanday bo'ladi?", a: ["element.dataset['user-id']", "element.dataset.userId", "Ikkalasi ham to'g'ri", "element.data.userId"], c: 2, e: "Dataset chiziqchalarni camelCase-ga o'giradi, lekin qavs ichida chiziqcha bilan ham o'qish mumkin." },
-        { topic: "Atributlar bilan ishlash", q: "`element.attributes` nima qaytaradi?", a: ["Atributlar nomlari massivini", "Elementning barcha atributlari to'plamini (NamedNodeMap)", "Faqat birinchi atributni", "String"], c: 1, e: "U jonli `NamedNodeMap` to'plamini qaytaradi, bu yerda indekslar orqali atributlarni ko'rish mumkin." },
-        { topic: "Atributlar bilan ishlash", q: "To'g'ridan-to'g'ri `element.id = 'newId'` deb yozish bilan `element.setAttribute('id', 'newId')` farqi bormi?", a: ["Mutlaqo farqi yo'q", "Property (id) to'g'ridan-to'g'ri obyekt xossasini o'zgartiradi va biroz tezroq, setAttribute esa HTML atributini yangilaydi", "setAttribute faqat raqam qabul qiladi", "Property usuli xavfli"], c: 1, e: "Aksariyat standart atributlar sinxronizatsiya qilinadi, lekin property usuli tezroq ishlaydi." },
-        { topic: "Atributlar bilan ishlash", q: "Disabled holatini faollashtirish uchun qaysi biri to'g'ri?", a: ["btn.setAttribute('disabled', '')", "btn.disabled = true", "Ikkalasi ham to'g'ri", "btn.disabled = 'yes'"], c: 2, e: "Tugmalarni o'chirishda ikkala usul ham brauzer tomonidan qabul qilinadi." },
-
-        // 14. DOM Hodisalari
-        { topic: "DOM Hodisalari", q: "Hodisani kuzatish (event listener) uchun eng to'g'ri va tavsiya etilgan metod qaysi?", a: ["element.onclick = fn", "element.addEventListener('click', fn)", "element.attachEvent('click', fn)", "element.setEvent('click')"], c: 1, e: "`addEventListener` bitta elementga bir nechta bir xil turdagi hodisalarni bog'lash imkonini beradi." },
-        { topic: "DOM Hodisalari", q: "Hodisa yuqoriga qarab otilib chiqishini (Event Bubbling) to'xtatish uchun qaysi metod chaqiriladi?", a: ["e.preventDefault()", "e.stopPropagation()", "e.stop()", "e.cancelBubble()"], c: 1, e: "`e.stopPropagation()` hodisani yuqori turgan ota elementlarga o'tishini jilovlaydi." },
-        { topic: "DOM Hodisalari", q: "Forma yuborilganda sahifa yangilanib ketishining oldini olish qanday bo'ladi?", a: ["e.stopPropagation()", "e.preventDefault()", "return false", "e.freeze()"], c: 1, e: "`e.preventDefault()` brauzerning standart harakatini (forma yuborishda sahifa yangilash, ssilkaga bosganda o'tish) bekor qiladi." },
-        { topic: "DOM Hodisalari", q: "Event Listener-ni o'chirib tashlash qaysi metod orqali bajariladi?", a: ["element.removeEventListener('click', fn)", "element.deleteEventListener()", "element.off('click')", "element.clearEvents()"], c: 0, e: "`removeEventListener` ishlashi uchun unga o'sha bog'langan funksiyaning aniq nomi (havolasi) berilishi kerak." },
-        { topic: "DOM Hodisalari", q: "Hodisa sodir bo'lgan aynan o'sha eng ichki elementni aniqlash xossasi qaysi?", a: ["e.currentTarget", "e.target", "e.sender", "e.element"], c: 1, e: "`e.target` - hodisa aynan qaysi element ustida bosilgan bo'lsa, o'shani ko'rsatadi." },
-        { topic: "DOM Hodisalari", q: "Event Listener biriktirilgan (hodisani tinglayotgan) asosiy elementni topish xossasi qaysi?", a: ["e.target", "e.currentTarget", "e.srcElement", "this.target"], c: 1, e: "`e.currentTarget` hodisa tinglovchisi qaysi elementga yozilgan bo'lsa, o'shani qaytaradi." },
-        { topic: "DOM Hodisalari", q: "Hodisalarni qayta ishlash fazalari qaysi tartibda bo'ladi?", a: ["Bubbling -> Capturing", "Capturing -> Target -> Bubbling", "Target -> Bubbling", "Faqat Target faza mavjud"], c: 1, e: "Hodisa avval tepadan pastga tushadi (Capturing), nishonga yetadi (Target), keyin pastdan tepaga ko'tariladi (Bubbling)." },
-        { topic: "DOM Hodisalari", q: "Faqat bir marta ishlab, keyin avtomatik o'chib ketadigan hodisa qanday yoziladi?", a: ["element.addEventListener('click', fn, {once: true})", "element.one('click', fn)", "element.addEventListener('once', fn)", "fn.once()"], c: 0, e: "`{once: true}` opsiyasi hodisani birinchi bajarilishdan keyin o'zi o'chiradi." },
-        { topic: "DOM Hodisalari", q: "Sichqoncha element ustiga kirganda qaysi hodisa ishga tushadi?", a: ["click", "mouseover / mouseenter", "mouseout", "mousemove"], c: 1, e: "`mouseenter` yoki `mouseover` sichqoncha kursorining element hududiga kirishini bildiradi." },
-
-        // 15. Sinxron va asinxron JavaScript farqlari
-        { topic: "Sinxron va Asinxron", q: "JavaScript necha oqimli (threaded) dasturlash tili?", a: ["Single-threaded (Bir oqimli)", "Multi-threaded (Ko'p oqimli)", "Ikki oqimli", "Oqimsiz"], c: 0, e: "JavaScript tabiatan bir vaqtda faqat bitta amalni bajaruvchi bir oqimli tildir." },
-        { topic: "Sinxron va Asinxron", q: "Asinxron kodlarni boshqarish va JS oqimini bloklamaslik uchun qaysi mexanizm mas'ul?", a: ["Garbage Collector", "Event Loop", "Call Stack", "Compiler"], c: 1, e: "Event Loop (Hodisalar sikli) asinxron vazifalarni to'g'ri tartibda bajarishga mas'ul." },
-        { topic: "Sinxron va Asinxron", q: "Sinxron kod nima?", a: ["Bir vaqtda parallel bajariladigan kod", "Qatorma-qator, ketma-ket va oldingi amal tugashini kutib bajariladigan kod", "Vaqtga bog'liq kod", "Faqat serverda ishlaydigan kod"], c: 1, e: "Sinxron operatsiyalar navbatma-navbat bajariladi va bloklovchi xususiyatga ega." },
-        { topic: "Sinxron va Asinxron", q: "Asinxron topshiriqlar Call Stack-ga to'g'ridan-to'g'ri kiradimi?", a: ["Ha, darhol", "Yo'q, avval Web APIs va tegishli navbatlarga (Queue) boradi, Stack bo'shaganda Event Loop ularni olib kiradi", "Faqat tezkor bo'lsa", "Faqat xato bo'lsa"], c: 1, e: "Asinxron topshiriqlar Call Stack bo'sh bo'lgandagina navbatdan joy oladi." },
-        { topic: "Sinxron va Asinxron", q: "Quyidagi kodda qaysi raqam birinchi chiqadi? `console.log(1); setTimeout(()=>console.log(2), 0); console.log(3);`", a: ["1, 2, 3", "1, 3, 2", "3, 1, 2", "2, 1, 3"], c: 1, e: "`setTimeout` asinxron bo'lgani uchun vaqti 0 bo'lsa ham barcha sinxron kodlardan (1 va 3) keyin ishlaydi." },
-        { topic: "Sinxron va Asinxron", q: "Microtask Queue (Mikrovaqtlar navbati) ichiga nimalar kiradi?", a: ["setTimeout va setInterval", "Promise `.then/.catch` callbacklari va MutationObserver", "DOM hodisalari", "Fetch so'rovlari"], c: 1, e: "Promise callbacklari mikrotoshiriqlar hisoblanadi va odatdagi Macrotask (setTimeout) lardan oldin bajariladi." },
-        { topic: "Sinxron va Asinxron", q: "Macrotask (Task Queue) va Microtask navbatlaridan qaysi biri ustunlikka ega?", a: ["Macrotask", "Microtask (Ular har doim birinchi tugatiladi)", "Ikkalasi teng", "Tasodifiy tanlanadi"], c: 1, e: "Event Loop har safar yangi macrotaskdan oldin barcha microtasklarni to'liq tugatishga majbur." },
-        { topic: "Sinxron va Asinxron", q: "Brauzer asinxron ishlash uchun JavaScript-ga qanday imkoniyatlarni taqdim etadi?", a: ["Web APIs (DOM, setTimeout, Fetch)", "Faqat yangi oqimlar", "Hech qanday", "Local Database"], c: 0, e: "Brauzer o'zining Web API muhiti orqali asinxronlikni ta'minlaydi." },
-        { topic: "Sinxron va Asinxron", q: "V8 dvigatelidagi Call Stack nima vazifani bajaradi?", a: ["Asinxron kodlarni saqlaydi", "Ayni paytda bajarilayotgan funksiyalar ketma-ketligini kuzatib boradi", "Ma'lumotlarni doimiy saqlaydi", "HTML teglarini tekshiradi"], c: 1, e: "Call Stack qaysi funksiya hozir ishlayotgani va undan keyin qayerga qaytish kerakligini boshqaradi." },
-
-        // 16. setTimeout va setInterval
-        { topic: "Vaqt taymerlari", q: "Ma'lum vaqtdan keyin kodni faqat bir marta ishga tushiruvchi funksiya qaysi?", a: ["setInterval", "setTimeout", "delay", "setTimer"], c: 1, e: "`setTimeout(callback, delay)` ma'lum vaqt o'tgach callbackni bir marta chaqiradi." },
-        { topic: "Vaqt taymerlari", q: "Har 2 soniyada kodni qayta-qayta to'xtovsiz ishga tushiradigan funksiya qaysi?", a: ["setTimeout", "setInterval", "repeat", "loop"], c: 1, e: "`setInterval(callback, period)` berilgan davrda uzluksiz ishlaydi." },
-        { topic: "Vaqt taymerlari", q: "Taymerlar vaqt o'lchov birligi sifatida nimani qabul qiladi?", a: ["Soniyalar (seconds)", "Millisoniyalar (milliseconds)", "Mikrosoniyalar", "Daqiqalar"], c: 1, e: "1 soniya = 1000 millisoniya. Taymerlar millisoniyada ishlaydi." },
-        { topic: "Vaqt taymerlari", q: "Ishga tushirilgan `setTimeout` taymerini bekor qilish (to'xtatish) funksiyasi qaysi?", a: ["clearTimeout()", "clearInterval()", "stopTimeout()", "deleteTimeout()"], c: 0, e: "`clearTimeout(timerId)` orqali rejalashtirilgan taymerni bekor qilish mumkin." },
-        { topic: "Vaqt taymerlari", q: "Uzluksiz ishlayotgan `setInterval` taymerini butunlay to'xtatish qanday bo'ladi?", a: ["stopInterval()", "clearInterval()", "clearTimeout()", "breakInterval()"], c: 1, e: "`clearInterval(intervalId)` orqali siklik taymer to'xtatiladi." },
-        { topic: "Vaqt taymerlari", q: "Taymer id (identifikator) turi nimaga teng?", a: ["Obyekt", "Raqam (Number)", "String", "Boolean"], c: 1, e: "Taymerlar ishga tushganda o'ziga xos unikal raqam (ID) qaytaradi." },
-        { topic: "Vaqt taymerlari", q: "`setTimeout(fn, 2000)` taymeriga qo'shimcha argumentlar uzatish mumkinmi?", a: ["Yo'q, mutlaqo iloji yo'q", "Ha, vaqtdan keyin yozilgan argumentlar funksiyaga o'tib boradi", "Faqat obyekt uzatish mumkin", "Faqat string"], c: 1, e: "`setTimeout(fn, 2000, 'arg1', 'arg2')` ko'rinishida argument uzatish mumkin." },
-        { topic: "Vaqt taymerlari", q: "Brauzer yorlig'i (tab) nofaol (orqa fonda) bo'lganda taymerlar qanday ishlaydi?", a: ["Xuddi shunday davom etadi", "Brauzer resurslarni tejash uchun ularning ishlash tezligini (intervalini) sekinlashtiradi", "Butunlay o'chib ketadi", "Xato beradi"], c: 1, e: "Zamonaviy brauzerlar fondagi tablarda taymerlarni kamida 1 soniya yoki undan ko'proqqa cheklab qo'yadi." },
-        { topic: "Vaqt taymerlari", q: "setInterval ichidagi kod bajarilishi belgilangan vaqtdan uzoqroq davom etsa nima bo'ladi?", a: ["Taymer portlaydi", "Keyingi chaqiriqlar bir-birining ustiga minib ketishi yoki kechikishi mumkin", "Brauzer avtomatik o'chiradi", "Kodni tezlashtiradi"], c: 1, e: "Siklik taymer ichidagi og'ir kodlar navbatlar tiqilinchini hosil qilishi mumkin." },
-
-        // 17. Promise lar
-        { topic: "Promise lar", q: "Promise obyektining dastlabki (boshlang'ich) holati (status) qanday bo'ladi?", a: ["fulfilled", "rejected", "pending", "resolved"], c: 2, e: "Yaratilgan yangi Promise har doim 'pending' (kutilayotgan) holatda bo'ladi." },
-        { topic: "Promise lar", q: "Promise muvaffaqiyatli bajarilganda qaysi holatga o'tadi?", a: ["pending", "fulfilled", "rejected", "done"], c: 1, e: "Muvaffaqiyatli yakun `fulfilled` holatidir." },
-        { topic: "Promise lar", q: "Promise-da xatolik yuz berganda (rad etilganda) u qaysi holatga o'tadi?", a: ["fulfilled", "rejected", "pending", "broken"], c: 1, e: "Xatolik bo'lsa holat `rejected` ga o'zgaradi." },
-        { topic: "Promise lar", q: "Promise muvaffaqiyatli tugaganda uning natijasini ushlab olish zanjiri qaysi?", a: [".catch()", ".then()", ".finally()", ".done()"], c: 1, e: "`.then()` metodi muvaffaqiyatli natijani qayta ishlash uchun ishlatiladi." },
-        { topic: "Promise lar", q: "Promise rad etilgandagi (error) xatolikni tutish zanjiri qaysi?", a: [".then()", ".catch()", ".finally()", ".error()"], c: 1, e: "`.catch()` bloki xatoliklarni markazlashgan holda ushlaydi." },
-        { topic: "Promise lar", q: "Xoh muvaffaqiyatli bo'lsin, xoh muvaffaqiyatsiz, baribir oxirida ishlaydigan blok qaysi?", a: [".then()", ".catch()", ".finally()", ".always()"], c: 2, e: "`.finally()` har qanday holatda ham eng oxirida tozalash ishlarini bajarish uchun ishga tushadi." },
-        { topic: "Promise lar", q: "Bir nechta Promiselarning hammasi muvaffaqiyatli tugashini kutadigan metod qaysi?", a: ["Promise.race()", "Promise.all()", "Promise.any()", "Promise.allSettled()"], c: 1, e: "`Promise.all([p1, p2])` barcha promislar bajarilgandagina natija beradi, bittasi xato bo'lsa srazi rad etiladi." },
-        { topic: "Promise lar", q: "Promiselardan qaysi biri birinchi bo'lib tugasa (xoh to'g'ri, xoh xato), o'sha zimmada natija qaytaruvchi metod qaysi?", a: ["Promise.all()", "Promise.race()", "Promise.any()", "Promise.allSettled()"], c: 1, e: "`Promise.race()` poyga prinsipi asosida eng birinchi yakunlangan promisni oladi." },
-        { topic: "Promise lar", q: "Promise konstruktori o'ziga qanday callback qabul qiladi?", a: ["(resolve, reject) => {}", "(then, catch) => {}", "() => {}", "(success, error) => {}"], c: 0, e: "Konstruktor `resolve` va `reject` funksiyalarini argument qilib oluvchi executor funksiyani qabul qiladi." },
-
-        // 18. Async / Await
-        { topic: "Async / Await", q: "`async` kalit so'zi qo'yilgan funksiya har doim nima qaytaradi?", a: ["Obyekt", "Promise", "String", "undefined"], c: 1, e: "Async funksiya ichidan oddiy qiymat qaytsa ham, u avtomatik ravishda Promise-ga o'rab beriladi." },
-        { topic: "Async / Await", q: "`await` kalit so'zini qayerda ishlatish mumkin?", a: ["Har qanday joyda (globalda ham cheksiz)", "Faqat `async` kalit so'zi bor funksiyalar ichida (yoki top-level await muhitida)", "Faqat sikllar ichida", "Konstruktor ichida"], c: 1, e: "`await` faqat asinxron funksiyalar ichida Promisening hal bo'lishini kutish uchun ishlatiladi." },
-        { topic: "Async / Await", q: "Async/Await tarkibida xatoliklarni ushlash qanday amalga oshiriladi?", a: [".catch() zanjiri majburiy", "try...catch bloki yordamida", "if (error) sharti bilan", "Xatolarni ushlab bo'lmaydi"], c: 1, e: "Sinxron kodlardagi kabi `try { ... } catch (e) { ... }` strukturasi asinxron xatolarni ham ajoyib ushlaydi." },
-        { topic: "Async / Await", q: "Await kalit so'zi Promiseni kutayotganda JavaScript oqimini (brauzerni) butunlay muzlatib qo'yadimi?", a: ["Ha, sahifa qotib qoladi", "Yo'q, u faqat shu funksiya bajarilishini to'xtatadi, asosiy oqim esa boshqa ishlar bilan band bo'la oladi", "Faqat og'ir so'rovlarda", "Ha, Event Loop to'xtaydi"], c: 1, e: "Async/Await no-blocking (bloklamaydigan) mexanizm bo'lib, brauzer interfeysini qotirmaydi." },
-        { topic: "Async / Await", q: "Quyidagi kodda nima yuz beradi? `const res = await 10;` (async funksiya ichida)", a: ["Xatolik", "res qiymati 10 bo'ladi (avtomatik hal bo'lgan promisdek ko'riladi)", "undefined bo'ladi", "Dastur muzlaydi"], c: 1, e: "Agar `await`dan keyin Promise bo'lmagan qiymat kelsa, u tayyor qiymat deb hisoblanadi." },
-        { topic: "Async / Await", q: "Klass konstruktori (`constructor`) `async` bo'lishi mumkinmi?", a: ["Ha, bo'lishi mumkin", "Yo'q, konstruktorlar asinxron bo'la olmaydi va xato beradi", "Faqat static bo'lsa", "Faqat merosxo'r klassda"], c: 1, e: "Konstruktorlar har doim sinxron bo'lishi shart, ichida await ishlatib bo'lmaydi." },
-        { topic: "Async / Await", q: "Async/Await texnologiyasining asosiy afzalligi nimada?", a: ["Kodni tezroq ishlatishi", "Asinxron kodni xuddi sinxron koddek chiziqli va o'qishga qulay shaklga keltirishi", "Xotirani tejashi", "Xavfsizlikni oshirishi"], c: 1, e: "U Promiselardagi `.then()` zanjirlaridan qutulib, 'clean code' yozishga yordam beradi." },
-        { topic: "Async / Await", q: "Parallel ravishda bir nechta await amallarini bajarish uchun asosan nima qilinadi?", a: ["Ketma-ket await yoziladi", "Promise.all() bilan await birgalikda ishlatiladi", "Hech qanday parallel qilib bo'lmaydi", "Sikldan foydalaniladi"], c: 1, e: "`await Promise.all([f1(), f2()])` so'rovlarni parallel yuborish imkonini beradi." },
-        { topic: "Async / Await", q: "Async/Await qaysi yilgi JavaScript standartida (ES8) kiritilgan?", a: ["2015", "2017", "2020", "2022"], c: 1, e: "Async/Await funksiyalari ECMAScript 2017 (ES8) tarkibida taqdim etilgan." },
-
-        // 19. Fetch API va AJAX
-        { topic: "Fetch API", q: "`fetch()` funksiyasi qanday so'rov turi bo'yicha defolt (boshlang'ich) ishlaydi?", a: ["POST", "GET", "PUT", "DELETE"], c: 1, e: "Agar metod ko'rsatilmasa, `fetch` avtomatik ravishda GET so'rovini yuboradi." },
-        { topic: "Fetch API", q: "Fetch so'rovi muvaffaqiyatli yakunlanganda (birinchi zanjirda) qanday obyekt qaytadi?", a: ["Tayyor JSON massivi", "Response obyekti", "Oddiy satr (String)", "HTML sahifa"], c: 1, e: "Fetch birinchi bo'lib status va sarlavhalarni o'z ichiga olgan `Response` obyektini beradi." },
-        { topic: "Fetch API", q: "Response obyektidan ma'lumotlarni JSON ko'rinishida o'qish uchun qaysi metod chaqiriladi va u nima qaytaradi?", a: ["res.json() - u ham Promise qaytaradi", "res.toJSON() - tayyor obyekt", "JSON.parse(res)", "res.body"], c: 0, e: "`res.json()` metodi ma'lumot qabul qilinishini kutuvchi ikkinchi Promiseni qaytaradi." },
-        { topic: "Fetch API", q: "Fetch so'rovida xatolik yuz berganda (masalan 404 yoki 500 status), `.catch()` bloki ishga tushadimi?", a: ["Ha, har qanday xato statusda catch ishlaydi", "Yo'q, fetch faqat tarmoq uzilib qolgandagina (network error) catch-ga tushadi, HTTP xatolarda res.ok = false bo'ladi", "Faqat 500 bo'lsa", "Faqat 404 bo'lsa"], c: 1, e: "Fetch HTTP xato statuslarini muvaffaqiyatli promis deb biladi, faqat tarmoq yo'qolishini xato hisoblaydi." },
-        { topic: "Fetch API", q: "Fetch orqali POST so'rov yuborishda ma'lumotlar qayerga va qanday formatda yoziladi?", a: ["url ichiga", "body xossasiga JSON.stringify() qilib", "headers ichiga", "params bo'limiga"], c: 1, e: "POST so'rovlarida ma'lumotlar `body` qismida asosan satr ko'rinishida uzatiladi." },
-        { topic: "Fetch API", q: "Serverga yuborilayotgan ma'lumot turi JSON ekanligini bildirish uchun sarlavha (Header) qanday yoziladi?", a: ["'Content-Type': 'application/json'", "'Accept': 'text/plain'", "'Type': 'json'", "'Auth': 'bearer'"], c: 0, e: "`'Content-Type': 'application/json'` serverga kelayotgan kontent formatini tushuntiradi." },
-        { topic: "Fetch API", q: "AJAX nima?", a: ["Yangi dasturlash tili", "Asynchronous JavaScript And XML - sahifani yangilamasdan server bilan ma'lumot almashish texnologiyasi", "Klasslar kutubxonasi", "Brauzer kengaytmasi"], c: 1, e: "AJAX - sahifani butunlay qayta yuklamasdan fonda ma'lumot olish imkonini beruvchi yondashuvdir." },
-        { topic: "Fetch API", q: "Fetch API-dan oldin AJAX so'rovlari asosan qaysi eski obyektdan foydalangan?", a: ["FetchEngine", "XMLHttpRequest", "Axios", "WebSockets"], c: 1, e: "Fetch yaratilishidan oldin eski brauzerlarda `XMLHttpRequest` (XHR) ishlatilgan." },
-        { topic: "Fetch API", q: "Uzoq vaqt davom etayotgan fetch so'rovini majburiy to'xtatish (abort qilish) uchun qaysi maxsus obyektdan foydalaniladi?", a: ["AbortController", "FetchStopper", "Promise.reject()", "window.stop()"], c: 0, e: "`AbortController` asinxron so'rovlarni o'rtasida bekor qilish signalini yuborishga imkon beradi." },
-
-        // 20. new Date()
-        { topic: "new Date()", q: "JavaScript-da oylarni (Month) olishda (`getMonth()`) indeksatsiya nechadan boshlanadi?", a: ["1 dan", "0 dan (Yanvar = 0)", "Tasodifiy", "-1 dan"], c: 1, e: "JS-da oylar 0 dan 11 gacha indekslanadi. Yanvar oyi 0 hisoblanadi." },
-        { topic: "new Date()", q: "Hafta kunini (Day of the week) olish uchun qaysi metod ishlatiladi?", a: ["getDate()", "getDay()", "getWeekDay()", "getWeekday()"], c: 1, e: "`getDay()` haftaning kunini 0 (Yakshanba) dan 6 (Shanba) gacha bo'lgan raqamda beradi." },
-        { topic: "new Date()", q: "Oydagi kunni (1 dan 31 gacha) olish xossasi qaysi?", a: ["getDay()", "getDate()", "getMonthDate()", "getDays()"], c: 1, e: "`getDate()` aynan oydagi sana raqamini qaytaradi." },
-        { topic: "new Date()", q: "1970-yil 1-yanvardan hozirgacha o'tgan vaqtni millisoniyalarda (Timestamp) olish metodi qaysi?", a: ["Date.now() / date.getTime()", "Date.getTimestamp()", "Date.seconds()", "Date.epoch()"], c: 0, e: "`Date.now()` Unix davridan boshlab joriy millisoniyalarni qaytaradi." },
-        { topic: "new Date()", q: "Vaqtni mahalliy o'zbekcha formatga moslab ko'rsatish metodi (masalan: 07.06.2026) qaysi?", a: ["toString()", "toLocaleDateString()", "toISOString()", "toUTCString()"], c: 1, e: "`toLocaleDateString()` operatsion tizim yoki berilgan lokallashuv tili bo'yicha sanani formatlaydi." },
-        { topic: "new Date()", q: "Sana obyektiga 5 kun qo'shish qanday amalga oshiriladi?", a: ["date.addDays(5)", "date.setDate(date.getDate() + 5)", "date = date + 5", "date.days += 5"], c: 1, e: "`setDate()` va `getDate()` kombinatsiyasi kunlarni xavfsiz hisoblab (oy almashishlarini inobatga olib) o'zgartiradi." },
-        { topic: "new Date()", q: "Date obyektini xalqaro standart standartlashtirilgan formatda (masalan, APIga yuborish uchun UTC formatda) satrga o'girish qaysi?", a: ["toDateString()", "toISOString()", "toLocalString()", "toGmtString()"], c: 1, e: "`toISOString()` har doim `YYYY-MM-DDTHH:mm:ss.sssZ` formatidagi matn qaytaradi." },
-        { topic: "new Date()", q: "Soatni olish uchun qaysi metod to'g'ri?", a: ["getHour()", "getHours()", "getCurrentHour()", "getClock()"], c: 1, e: "`getHours()` 0 dan 23 gacha bo'lgan vaqt formatida soatni beradi." },
-        { topic: "new Date()", q: "Daqiqalarni (Minutes) olish uchun qaysi biri ishlatiladi?", a: ["getMin()", "getMinutes()", "getMinute()", "time.minutes"], c: 1, e: "`getMinutes()` joriy daqiqani (0-59) qaytaradi." },
-
-        // 21. localStorage
-        { topic: "localStorage", q: "localStorage-da ma'lumotlar qancha vaqt saqlanadi?", a: ["Brauzer yopilguncha", "1 kun davomida", "Muddatsiz, foydalanuvchi yoki dastur o'zi o'chirib tashlamaguncha", "Sahifa yangilanguncha"], c: 2, e: "localStorage brauzer keshida doimiy qoladi, kompyuter o'chib yonsa ham o'chmaydi." },
-        { topic: "localStorage", q: "sessionStorage va localStorage farqi nimada?", a: ["localStorage xavfsizroq", "sessionStorage ma'lumotlari brauzer tab (oyna) yopilishi bilan o'chib ketadi, localStorage esa qoladi", "localStorage faqat son saqlaydi", "Farqi yo'q"], c: 1, e: "SessionStorage faqat joriy oyna seansi uchun xizmat qiladi." },
-        { topic: "localStorage", q: "localStorage ichiga yangi kalit-qiymat juftligi qo'shish qanday bo'ladi?", a: ["localStorage.push('key', 'value')", "localStorage.setItem('key', 'value')", "localStorage.add('key', 'value')", "localStorage.save('key', 'value')"], c: 1, e: "`setItem('kalit', 'qiymat')` metodi ma'lumot yozish uchun ishlatiladi." },
-        { topic: "localStorage", q: "localStorage ichidagi ma'lumotni kalit nomi orqali qayta o'qish qaysi metod?", a: ["localStorage.getItem('key')", "localStorage.read('key')", "localStorage.key", "localStorage.fetch('key')"], c: 0, e: "`getItem('kalit')` saqlangan qiymatni qaytaradi." },
-        { topic: "localStorage", q: "localStorage-ga faqat qanday turdagi ma'lumot yozish mumkin?", a: ["Obyektlar", "Faqat Satr (String)", "Massivlar", "Ixtiyoriy tur"], c: 1, e: "localStorage faqat matn (string) qabul qiladi. Obyektlarni yozishdan oldin JSON formatga o'girish shart." },
-        { topic: "localStorage", q: "localStorage-ga murakkab obyektni to'g'ri saqlash qaysi javobda ko'rsatilgan?", a: ["localStorage.setItem('user', user)", "localStorage.setItem('user', JSON.stringify(user))", "localStorage.setUser(user)", "localStorage.setItem('user', user.toString())"], c: 1, e: "`JSON.stringify(obj)` yordamida obyektni matnga o'girib keyin saqlash kerak." },
-        { topic: "localStorage", q: "localStorage ichidagi bitta muayyan kalitni o'chirib tashlash metodi qaysi?", a: ["localStorage.clear('key')", "localStorage.removeItem('key')", "localStorage.delete('key')", "localStorage.pop('key')"], c: 1, e: "`removeItem('key')` berilgan kalitni va uning qiymatini o'chiradi." },
-        { topic: "localStorage", q: "localStorage ichidagi barcha ma'lumotlarni to'liq tozalab yuborish kodi qaysi?", a: ["localStorage.clear()", "localStorage.removeAll()", "localStorage.reset()", "localStorage.empty()"], c: 0, e: "`localStorage.clear()` omborni butunlay bo'shatadi." },
-        { topic: "localStorage", q: "Bitta domen (sayt) uchun localStorage xotira hajmi o'rtacha qanchaga teng?", a: ["100 KB", "5 MB - 10 MB", "1 GB", "Cheksiz"], c: 1, e: "Brauzerlar har bir sayt (origin) uchun o'rtacha 5 megabaytgacha joy beradi." },
-
-        // 22. Throw errors
-        { topic: "Xatoliklar bilan ishlash", q: "Dasturchi tomonidan sun'iy ravishda xatolik (exception) hosil qilish kalit so'zi qaysi?", a: ["catch", "try", "throw", "error"], c: 2, e: "`throw` kalit so'zi dastur bajarilishini to'xtatib, xatolik otadi." },
-        { topic: "Xatoliklar bilan ishlash", q: "Standart xatolik obyektini yaratish qaysi javobda to'g'ri yozilgan?", a: ["throw 'Xato'", "throw new Error('Xatolik yuz berdi')", "throw Error.make()", "new customError()"], c: 1, e: "`new Error('matn')` orqali standart xato obyekti yaratiladi va u stack trace-ni saqlaydi." },
-        { topic: "Xatoliklar bilan ishlash", q: "try...catch blokida xatolik yuz berganda avtomatik ishga tushadigan bo'lim qaysi?", a: ["try", "catch", "finally", "then"], c: 1, e: "try ichida xato bo'lishi bilan kod boshqaruvi srazi `catch` blokiga o'tadi." },
-        { topic: "Xatoliklar bilan ishlash", q: "Mavjud bo'lmagan o'zgaruvchiga murojaat qilganda qanday xato turi chiqadi?", a: ["TypeError", "SyntaxError", "ReferenceError", "RangeError"], c: 2, e: "E'lon qilinmagan o'zgaruvchi bilan ishlash `ReferenceError` deyiladi." },
-        { topic: "Xatoliklar bilan ishlash", q: "Noto'g'ri yozilgan sintaksis (masalan qavs qolib ketishi) qanday xatoga olib keladi?", a: ["TypeError", "SyntaxError", "ReferenceError", "URIError"], c: 1, e: "Kod tuzilishi noto'g'ri bo'lsa `SyntaxError` yuzaga keladi va kod kompilyatsiya bo'lmaydi." },
-        { topic: "Xatoliklar bilan ishlash", q: "Qiymat turi noto'g'ri bo'lganda (masalan funksiya bo'lmagan o'zgaruvchini chaqirganda) qanday xato chiqadi?", a: ["TypeError", "RangeError", "ReferenceError", "EvalError"], c: 0, e: "O'zgaruvchi turi kutilgan amalga mos kelmasa `TypeError` (tur xatoligi) chiqadi." },
-        { topic: "Xatoliklar bilan ishlash", q: "Funksiyaga ruxsat etilgan diapazondan tashqari argument uzatilsa (masalan `Array(-5)`), qanday xato chiqadi?", a: ["TypeError", "RangeError", "SyntaxError", "ReferenceError"], c: 1, e: "Chegaradan chiqib ketish `RangeError` (diapazon xatoligi) deyiladi." },
-        { topic: "Xatoliklar bilan ishlash", q: "Xato obyektining ichidagi qisqa xabarni o'qish uchun qaysi xossasiga qaraladi?", a: ["error.name", "error.message", "error.stack", "error.text"], c: 1, e: "`error.message` xatolik tavsifini o'z ichiga oladi." },
-        { topic: "Xatoliklar bilan ishlash", q: "Xatolik qayerda, qaysi qatorda va qaysi funksiyalar ichida yuz berganini to'liq ko'rsatuvchi xossa nima?", a: ["message", "name", "stack", "trace"], c: 2, e: "`error.stack` dasturning xato nuqtasigacha bosib o'tgan to'liq yo'lini (Stack Trace) ko'rsatadi." }
+    const databaseTemplates = [
+        {
+            build: (id) => ({
+                q: `Ushbu o'zgaruvchi e'lon qilinganda JavaScript dvigateli uni qaysi xotira hududiga joylashtiradi?`,
+                code: `let dataNode_${id} = ${id % 2 === 0 ? "{ status: 'active' }" : "'System-Online'"};`,
+                opts: ["Faqat Stack segmentida", "Faqat Heap segmentida", id % 2 === 0 ? "Asl obyekt Heapda, havola esa Stackda" : "Qiymat to'g'ridan-to'g'ri Stack ichida", "Hech biri"],
+                correct: 2,
+                exp: id % 2 === 0 ? "Obyektlar dinamik strukturaga ega bo'lgani uchun Heapda yaratiladi, ularga eltuvchi manzil esa Stackda saqlanadi." : "Primitiv turlar (String) o'zgarmas va aniq o'lchamli bo'lgani uchun to'g'ridan-to'g'ri tezkor Stack xotirasida yotadi."
+            })
+        },
+        {
+            build: (id) => ({
+                q: `Quyidagi sintaksis obyektning qaysi turdagi nusxasini yaratishga xizmat qiladi?`,
+                code: id % 2 === 0 ? `const backup = { ...session_${id} };` : `const backup = structuredClone(user_${id});`,
+                opts: ["Nusxa olinmaydi, faqat havola beriladi", "Shallow Copy (Yuzaki nusxa)", "Deep Copy (To'liq chuqur nusxa)", "Prototip havolasi"],
+                correct: id % 2 === 0 ? 1 : 2,
+                exp: id % 2 === 0 ? "Spread operatori (...obj) faqat birinchi darajali xossalarni nusxalaydi, ya'ni Shallow Copy hosil qiladi." : "structuredClone() eng zamonaviy va xatosiz chuqur (Deep Copy) nusxa olish mexanizmidir."
+            })
+        },
+        {
+            build: (id) => ({
+                q: `Berilgan amaliy kod yakunida terminalga qanday qiymat qaytadi?`,
+                code: `function scopeBuilder() {\n  let level = ${id};\n  return () => level += 5;\n}\nconst runner = scopeBuilder();\nrunner();\nconsole.log(runner());`,
+                opts: [`${id}`, `${id + 5}`, `${id + 10}`, "undefined"],
+                correct: 2,
+                exp: "Ichki funksiya tashqi funksiya muhitidagi 'level' o'zgaruvchisini zanjir (Lexical Scope) orqali eslab qoladi va har bir chaqiriqda uni o'zgartiradi."
+            })
+        },
+        {
+            build: (id) => ({
+                q: `Quyidagi strukturaga asosan High-Order funksiyaning bosh sharti nima?`,
+                code: `const executionUnit = (callback) => { return callback(${id}); };`,
+                opts: ["Asinxron vazifalarni bajarish", "O'ziga argument sifatida boshqa funksiyani qabul qilish yoki funksiya qaytarish", "Faqat massivlarni aylanish", "Klass tizimini boshqarish"],
+                correct: 1,
+                exp: "Boshqa funksiyalarni parametr sifatida oladigan yoki yangi funksiya return qiladigan funksiyalar High-Order Functions deb ataladi."
+            })
+        },
+        {
+            build: (id) => ({
+                q: `Ushbu sintaktik tuzilmada 'get' kalit so'zi qanday vazifani bajarmoqda?`,
+                code: `class CoreEngine_${id} {\n  get config() { return 'Cluster_' + ${id}; }\n}`,
+                opts: ["Oddiy metod yaratadi", "Getter xossasini yaratadi (metod o'zgaruvchi kabi qavslarsiz o'qiladi)", "Statik o'zgaruvchi", "Konstruktor funksiyasi"],
+                correct: 1,
+                exp: "Getter xossalari klass metodini xuddi obyektning oddiy xossasidek (chaqiruv qavslarisiz) o'qish imkoniyatini taqdim etadi."
+            })
+        },
+        {
+            build: (id) => ({
+                q: `Koddagi struktura asosida 'target' qiymatini aniqlang:`,
+                code: `const [base, target, extra] = [${id}, ${id + 10}, ${id + 20}];`,
+                opts: [`${id}`, `${id + 10}`, `${id + 20}`, "null"],
+                correct: 1,
+                exp: "Massiv destruktizatsiyasida o'zgaruvchilar massiv ichidagi elementlarning joylashuv tartibi (indeksi) bo'yicha ketma-ket biriktiriladi."
+            })
+        },
+        {
+            build: (id) => ({
+                q: `Agar 'metaData' obyekti null bo'lsa, ushbu kod qanday natija beradi?`,
+                code: `const metaData = null;\nconst secureToken = metaData?.auth?.session?.token;`,
+                opts: ["Xatolik (TypeError) otadi", "Dastur ishini to'xtatmasdan 'undefined' qaytaradi", "Null qaytaradi", "NaN qaytaradi"],
+                correct: 1,
+                exp: "?. (Optional chaining) operatori zanjir bo'ylab ketayotganda chap taraf null yoki undefined bo'lsa, jarayonni to'xtatib to'g'ridan-to'g'ri undefined beradi."
+            })
+        }
     ];
 
-    // Qolgan savollarni 200 taga to'ldirish uchun takroriy variantlar bazasi generatsiyasi (Mavzularni mustahkamlash uchun)
-    // Haqiqiy amaliyotda 200 ta unikal savol massivini kengaytiramiz:
-    const baseLength = questions.length;
-    for (let i = 0; i < 200 - baseLength; i++) {
-        const template = questions[i % baseLength];
-        questions.push({
-            topic: template.topic + " (Chuqurlashtirilgan)",
-            q: template.q + " [Qayta takroriy savol v-" + (Math.floor(i/baseLength)+2) + "]",
-            a: [...template.a],
-            c: template.c,
-            e: template.e
-        });
-    }
+    let solved = 0, correct = 0, wrong = 0;
 
-    let correctAnswersCount = 0;
-    let wrongAnswersCount = 0;
+    const root = document.getElementById('dynamic-quiz-root');
+    const viewSolved = document.getElementById('count-view');
+    const viewCorrect = document.getElementById('correct-view');
+    const viewWrong = document.getElementById('wrong-view');
 
-    const quizHolder = document.getElementById('quiz-holder');
-    const correctStat = document.getElementById('correct-stat');
-    const wrongStat = document.getElementById('wrong-stat');
+    function buildEngine() {
+        const docFragment = document.createDocumentFragment();
 
-    // Savollarni ekranga chiqarish
-    function renderQuiz() {
-        questions.forEach((question, index) => {
+        for (let i = 1; i <= 1000; i++) {
+            const templateIdx = (i - 1) % databaseTemplates.length;
+            const currentTemplate = databaseTemplates[templateIdx];
+            const data = currentTemplate.build(i);
+
             const card = document.createElement('div');
-            card.className = 'question-card';
-            card.id = `q-${index}`;
+            card.className = 'q-card';
+            card.id = `q-card-${i}`;
 
-            const qHeader = document.createElement('div');
-            qHeader.className = 'q-header';
-            
-            const qNum = document.createElement('div');
-            qNum.className = 'q-number';
-            qNum.innerText = `Savol: ${index + 1}`;
+            const title = document.createElement('div');
+            title.className = 'q-title';
+            title.innerText = data.q;
+            card.appendChild(title);
 
-            const qTopic = document.createElement('div');
-            qTopic.className = 'q-topic';
-            qTopic.innerText = question.topic;
+            if (data.code) {
+                const codeBlock = document.createElement('pre');
+                codeBlock.className = 'code-box';
+                codeBlock.innerText = data.code;
+                card.appendChild(codeBlock);
+            }
 
-            qHeader.appendChild(qNum);
-            qHeader.appendChild(qTopic);
+            const optionsWrapper = document.createElement('div');
+            optionsWrapper.className = 'options-list';
 
-            const qText = document.createElement('div');
-            qText.className = 'q-text';
-            qText.innerText = question.q;
-
-            const optionsDiv = document.createElement('div');
-            optionsDiv.className = 'options';
-
-            question.a.forEach((optionText, optIndex) => {
-                const optBtn = document.createElement('div');
-                optBtn.className = 'option';
-                optBtn.innerText = optionText;
-                
-                // Bosilganda ishlaydigan funksiya
-                optBtn.onclick = () => checkAnswer(index, optIndex, question.c);
-                
-                optionsDiv.appendChild(optBtn);
+            data.opts.forEach((optText, index) => {
+                const button = document.createElement('button');
+                button.className = 'opt-btn';
+                button.innerText = optText;
+                button.onclick = () => evaluateUserChoice(i, index, data.correct);
+                optionsWrapper.appendChild(button);
             });
+            card.appendChild(optionsWrapper);
 
-            const explanationDiv = document.createElement('div');
-            explanationDiv.className = 'explanation';
-            explanationDiv.id = `exp-${index}`;
-            explanationDiv.innerText = "Izoh: " + question.e;
+            const expBox = document.createElement('div');
+            expBox.className = 'explain-box';
+            expBox.id = `explain-${i}`;
+            expBox.innerText = `💡 Intellect-Tahlil: ${data.exp}`;
+            card.appendChild(expBox);
 
-            card.appendChild(qHeader);
-            card.appendChild(qText);
-            card.appendChild(optionsDiv);
-            card.appendChild(explanationDiv);
-
-            quizHolder.appendChild(card);
-        });
-    }
-
-    // Javobni tekshirish funksiyasi
-    function checkAnswer(qIndex, selectedOptIndex, correctOptIndex) {
-        const card = document.getElementById(`q-${qIndex}`);
-        
-        // Agar ushbu savolga allaqachon javob berilgan bo'lsa, funksiyani to'xtatish
-        if (card.classList.contains('answered')) return;
-
-        card.classList.add('answered');
-        const options = card.querySelectorAll('.option');
-
-        // To'g'ri javobni yashil qilish
-        options[correctOptIndex].classList.add('correct');
-
-        if (selectedOptIndex === correctOptIndex) {
-            correctAnswersCount++;
-            correctStat.innerText = correctAnswersCount;
-        } else {
-            // Noto'g'ri javobni qizil qilish
-            options[selectedOptIndex].classList.add('wrong');
-            wrongAnswersCount++;
-            wrongStat.innerText = wrongAnswersCount;
+            docFragment.appendChild(card);
         }
 
-        // Izohni ko'rsatish
-        const exp = document.getElementById(`exp-${qIndex}`);
-        exp.style.display = 'block';
+        root.appendChild(docFragment);
     }
 
-    // Sayt yuklanishi bilan testlarni yaratish
-    renderQuiz();
+    function evaluateUserChoice(quizId, userSelection, correctSelection) {
+        const targetCard = document.getElementById(`q-card-${quizId}`);
+        if (targetCard.classList.contains('locked')) return;
+
+        targetCard.classList.add('locked');
+        solved++;
+        viewSolved.innerText = solved;
+
+        const dynamicButtons = targetCard.querySelectorAll('.opt-btn');
+        dynamicButtons[correctSelection].classList.add('correct-ans');
+
+        if (userSelection === correctSelection) {
+            correct++;
+            viewCorrect.innerText = correct;
+        } else {
+            dynamicButtons[userSelection].classList.add('wrong-ans');
+            wrong++;
+            viewWrong.innerText = wrong;
+        }
+
+        const explanation = document.getElementById(`explain-${quizId}`);
+        explanation.style.display = 'block';
+    }
+
+    buildEngine();
 </script>
 
 </body>
